@@ -1,5 +1,6 @@
-# HQC BadPK — Post-Quantum Cryptography Testbed for Automotive Security
-
+# Post-Quantum Cryptography for Connected and Autonomous Systems on Defense
+Platforms:A Secure OTA Architecture Based on HQC-128, ML-DSA-44, and
+AES-256-GCM
 > **3rd Place** — National Quantum and Deep Tech Entrepreneurship Competition 2025  
 > (The Venture Vibe + UNESCO, Istanbul Feriye Palace)  
 > Solo student researcher · Advisor: Durgun Duran
