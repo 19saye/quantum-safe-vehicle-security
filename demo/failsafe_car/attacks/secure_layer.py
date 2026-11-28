@@ -6,9 +6,10 @@ from .event_engine import EventEngine
 
 class SecureLayer:
     """
-    Basit demo güvenlik katmanı:
-    - PQC key mismatch => failsafe event
-    - Signal discrepancy (incoming != original) => attack event
+    Synthetic rule-based event annotator for attack timeline plots.
+
+    This helper does not perform PQC verification or anomaly detection. It
+    records an event for a demo key-string mismatch or a changed input value.
     """
 
     def __init__(self, engine: EventEngine) -> None:
@@ -32,7 +33,7 @@ class SecureLayer:
                 kind="failsafe",
                 sample_idx=sample_idx,
                 logical_time=logical_time,
-                note=f"key_mismatch | {attack_kind} | {note}".strip(),
+            note=f"key_string_mismatch | {attack_kind} | {note}".strip(),
             )
             return
 

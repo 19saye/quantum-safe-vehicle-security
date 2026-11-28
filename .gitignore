@@ -2,3 +2,6 @@ badpk
 *.o
 *.obj
 .DS_Store
+demo/ota_update/state/
+demo/ota_update/ota_demo
+demo/ota_update/ota_protocol_tests

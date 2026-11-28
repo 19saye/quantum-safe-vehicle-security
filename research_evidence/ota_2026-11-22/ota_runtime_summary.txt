@@ -1,0 +1,9 @@
+Runs measured: 30 (after one unmeasured provisioning/warm-up run)
+All measured runs accepted: yes
+Median end-to-end runtime: 7.210 ms
+Interquartile range: 7.097–7.383 ms
+Min–max: 6.946–8.052 ms
+Machine: macOS-26.5.2-arm64-arm-64bit / arm64
+Executable: locally compiled demo/ota_update/ota_demo.c with PQClean HQC-128, PQClean ML-DSA-44, OpenSSL
+Measurement boundary: process launch through local socket exchange, verification, file install, and state update.
+Limitations: software demo only; 64-byte toy firmware; includes OS process/file I/O; not primitive-only timing or real-ECU/network timing.

@@ -16,15 +16,16 @@ Vehicles manufactured today will still be on the road in 2035–2040. That is th
 
 ---
 
-## What This Project Does
+## Implemented Scope
 
-Three layers of defense are implemented and tested:
+The repository contains separate research prototypes rather than one integrated
+vehicle-security stack:
 
-| Layer | Algorithm | Protects Against |
-|-------|-----------|-----------------|
-| Key Exchange | HQC-128 (KEM) | Eavesdropping on the secure channel |
-| Firmware Signing | ML-DSA-44 (Dilithium) | Fake or tampered OTA updates |
-| Sensor Integrity | Isolation Forest + Failsafe ECU | FDIA, Replay, Spoofing attacks |
+| Component | Implemented behavior | Scope limit |
+|-----------|----------------------|-------------|
+| OTA update demo | C11, PQClean HQC-128 and ML-DSA-44, OpenSSL HKDF/AES-GCM/SHA-256, ordered package checks, file-backed demo installation | Same-process roles over a local Unix-domain socket; no UDS, ISO-TP, CAN-FD, physical ECU, or hardware trust anchor |
+| Fail-safe car demo | Separate HQC/AES-GCM example and a simple ECU state transition based on a demo token and CRC-32 | Not integrated with the OTA demo; not a production authentication or vehicle-bus implementation |
+| Telemetry analysis | Synthetic data, exploratory Isolation Forest scripts, visual attack scenarios, and a separate held-out synthetic evaluation script | No live OTA telemetry, physical-vehicle data, or demonstrated real-world attack-detection performance |
 
 ---
 
@@ -35,18 +36,21 @@ Three layers of defense are implemented and tested:
 │                    SERVER SIDE                      │
 │                                                             │
 │   ML-DSA-44 keypair          HQC-128 keypair                │
-│   Sign firmware  ──────┐     Encapsulate session key ──┐   │
+│   Sign package ────────┐     Encapsulate session key ──┐   │
 └────────────────────────┼────────────────────────────────┼───┘
-                         │  OTA Channel (TLS-PQC)          │
+                         │  Local Unix-domain socket       │
 ┌────────────────────────┼────────────────────────────────┼───┐
 │                    VEHICLE ECU SIDE                      │   │
 │                                                          │   │
 │   Verify signature ◄───┘     Decapsulate session key ◄──┘   │
 │   Accept / Reject                                           │
 │         │                                                   │
-│   Failsafe ECU ◄──── Sensor Anomaly Detection              │
+│   File-backed demo ECU state                               │
 └─────────────────────────────────────────────────────────────┘
 ```
+
+The diagram describes the OTA software demo only. The separate telemetry and
+fail-safe examples are not connected to this OTA message path.
 
 ---
 
@@ -65,20 +69,22 @@ HQC_BadPK_Test/
 │   │   ├── aes_gcm.{c,h}            # AES-256-GCM payload encryption (OpenSSL EVP)
 │   │   ├── failsafe_ecu.{c,h}       # ECU state machine with failsafe trigger
 │   │   ├── packet_format.{c,h}      # Secure packet with CRC-32 integrity
-│   │   ├── generate_telemetry.py    # Synthetic automotive telemetry (5000 samples)
-│   │   ├── anomaly_model.py         # Isolation Forest anomaly detection
-│   │   ├── anomaly_plot_final.py    # Multi-signal visualization
+│   │   ├── generate_telemetry.py    # Seeded synthetic telemetry (10000 samples)
+│   │   ├── anomaly_model.py         # Single-feature exploratory analysis
+│   │   ├── anomaly_plot_final.py    # Four-feature exploratory analysis
+│   │   ├── evaluate_attack_detection.py # Held-out synthetic scenarios and metrics
 │   │   ├── attacks/
 │   │   │   ├── attack_fdia.py       # False Data Injection Attack
 │   │   │   ├── attack_replay.py     # Replay Attack
 │   │   │   ├── attack_spoofing.py   # GPS/Sensor Spoofing
 │   │   │   ├── event_engine.py      # Attack event logging
-│   │   │   ├── secure_layer.py      # PQC-aware packet validation layer
+│   │   │   ├── secure_layer.py      # Rule-based event annotator for plots
 │   │   │   └── timeline_*.py        # Per-attack timeline visualizations
 │   │   └── tests_a1/                # Unit tests (CRC, keypair, cipher, failsafe)
 │   │
 │   └── ota_update/
-│       └── ota_demo.c               # ML-DSA-44 OTA firmware signing + verification
+│       ├── ota_demo.c               # C11 OTA package generation and verification
+│       └── ota_protocol_tests.c     # OTA negative and local transport tests
 │
 ├── support/
 │   └── randombytes.{c,h}    # Cryptographically secure RNG wrapper
@@ -89,7 +95,8 @@ HQC_BadPK_Test/
 ├── vendor/
 │   └── pqclean/             # PQClean reference implementations (submodule)
 │
-└── Makefile                 # Build targets: mock | real | demo | ota
+├── docs/work_package_flow.md # WP dependency graph and artifact contract
+└── Makefile                 # Build targets: mock | real | demo | ota | ota-test
 ```
 
 ---
@@ -136,27 +143,25 @@ dec(badpk) fail
 
 ---
 
-### 2. OTA Firmware Tampering (ML-DSA-44)
+### 2. OTA Protocol Test Coverage
 
-```
-[SERVER] PK size : 1312 bytes
-[SERVER] Sig size: 2420 bytes
-
-[ECU] Signature VALID   -> Firmware accepted, installing...
-
-[ATTACK] Tampering with firmware (bit flip)...
-[ECU] Signature INVALID -> Tampered firmware REJECTED.
-
-[ATTACK] Sending forged signature...
-[ECU] Signature INVALID -> Forged signature REJECTED.
-```
+Run `make ota-test` to execute separate package-protocol and local-transport
+suites. Package cases cover nominal installation, wrong trust anchor, invalid
+signature, ECU/model mismatch, nonce replay, rollback version, invalid GCM tag,
+firmware digest mismatch, signature length, and fixed-size serialization.
+Transport cases cover 64-byte application chunks over the Unix socket, an
+incomplete transfer, out-of-order chunks, preservation of installed state on
+abort, and starting a fresh session after an aborted transfer. These are
+software-prototype tests; they do not test UDS, ISO-TP, CAN-FD, physical flash,
+automatic retransmission, or power-loss recovery.
 
 ---
 
-### 3. Sensor-Level Attacks
+### 3. Synthetic Sensor-Level Scenarios
 
-Attacks are simulated on 5000 samples of synthetic vehicle telemetry  
-(speed, RPM, throttle, brake, steering, engine temp, battery voltage).
+The attack scripts create hand-defined transformations of synthetic telemetry.
+Their plotted markers indicate injected samples or rule-based event annotations;
+they are not, by themselves, model detections.
 
 #### False Data Injection Attack (FDIA)
 Speed signal corrupted by 35% reduction + bias offset in a 400-sample window.
@@ -173,8 +178,23 @@ Speed signal replaced with a constant fake value (55 km/h).
 
 ![Spoofing Attack](demo/failsafe_car/data/spoof_attack_fixed.png)
 
-#### Anomaly Detection
-Multi-signal Isolation Forest detects injected anomalies across all attack types.
+#### Exploratory anomaly screening
+
+The repository contains two exploratory Isolation Forest scripts: one uses
+smoothed speed, and another uses speed, RPM, throttle, and brake. Both legacy
+scripts fit and score on the same CSV. The separate
+`evaluate_attack_detection.py` script uses a chronological normal-data split,
+generates held-out replay, spoofing, and FDIA variants, and compares Isolation
+Forest with a robust median/MAD baseline. Results describe a synthetic
+experiment only and do not establish physical-vehicle performance.
+
+The current seeded run uses 3,996 normal training samples and 999 held-out
+normal samples. Each attack scenario is evaluated on a paired held-out set
+containing 999 normal and 999 transformed records. The latest per-scenario
+confusion counts and metrics are saved to
+`demo/failsafe_car/data/attack_detection_evaluation.csv`. Replay recall is low
+because the feature set does not include sequence or freshness information;
+this is a measured limitation of this synthetic experiment.
 
 ![Anomaly Detection](demo/failsafe_car/data/porsche_telemetry_anomaly_final.png)
 
@@ -204,6 +224,7 @@ cd HQC_BadPK_Test
 ```bash
 make real      # HQC-128 BadPK test
 make ota       # ML-DSA-44 OTA firmware signing demo
+make ota-test  # Separate OTA protocol and local transport test suites
 make clean     # Remove compiled binaries
 ```
 
@@ -217,9 +238,12 @@ make clean     # Remove compiled binaries
 ./demo/ota_update/ota_demo
 
 # Generate telemetry data
-python3 demo/failsafe_car/generate_telemetry.py
+make telemetry-generate
 
-# Anomaly detection + plots
+# Held-out synthetic attack evaluation (Isolation Forest vs. MAD baseline)
+make telemetry-evaluate
+
+# Exploratory plots
 python3 demo/failsafe_car/anomaly_plot_final.py
 
 # Attack simulations
@@ -236,8 +260,8 @@ python3 demo/failsafe_car/attacks/attack_spoofing.py
 |----------|-----------------|-------------------|
 | BadPK injection | Implementation-dependent | Correctly rejected (IND-CCA2) |
 | OTA firmware tamper | RSA/ECDSA broken by Shor | ML-DSA-44 quantum-resistant |
-| Sensor FDIA | No cryptographic binding | Anomaly detection + failsafe |
-| Replay attack | Timestamp only | PQC channel + event detection |
+| Sensor FDIA | Not evaluated here | Synthetic visualization and held-out exploratory evaluation |
+| Replay attack | Not evaluated here | Synthetic scenario; sequence-aware replay detection is not implemented |
 
 ---
 
@@ -245,7 +269,7 @@ python3 demo/failsafe_car/attacks/attack_spoofing.py
 
 Vehicles produced today will operate until 2035–2040. Classical cryptographic algorithms (RSA-2048, ECDSA-256) are expected to be broken by quantum computers within that timeframe. The automotive industry is governed by **ISO 21434** (cybersecurity) and **UNECE WP.29** (OTA security), both of which acknowledge the quantum threat but do not yet mandate post-quantum algorithms.
 
-This project demonstrates a practical, standards-aligned path toward post-quantum automotive security using NIST-standardized algorithms on real reference implementations.
+The standards listed in this repository provide background context. This prototype is not a standards-conformance implementation, vehicle certification, or deployment on physical ECU hardware.
 
 ---
 

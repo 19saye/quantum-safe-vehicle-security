@@ -56,8 +56,8 @@ int main(void) {
     memcpy(pk_bad, pk, sizeof pk_bad);
     pk_bad[0] ^= 0x01;
 
-    if (kem_encaps(pk_bad, ct, ss_enc) != 0) { printf("enc(badpk) fail\n"); return 1; }
-    if (kem_decaps(sk, ct, ss_dec) != 0) { printf("dec(badpk) fail\n"); return 1; }
+    if (kem_encaps(ct, ss_enc, pk_bad) != 0) { printf("enc(badpk) fail\n"); return 1; }
+    if (kem_decaps(ss_dec, ct, sk) != 0) { printf("dec(badpk) fail\n"); return 1; }
 
     dump8("enc_bad", ss_enc);
     dump8("dec_bad", ss_dec);

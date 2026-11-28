@@ -1,9 +1,11 @@
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
+from pathlib import Path
 
 # Veriyi oku
-df = pd.read_csv("data/porsche_telemetry.csv")
+data_dir = Path(__file__).resolve().parents[1] / "data"
+df = pd.read_csv(data_dir / "porsche_telemetry.csv")
 speed = df["speed_kmh"].values
 
 # Saldırı aralığı
@@ -46,7 +48,7 @@ plt.plot(spoof_masked, color="#cc0000", linewidth=2.2,
 
 # Anomali noktaları
 plt.scatter(anomaly_idx, spoof_speed[anomaly_idx],
-            color="orange", s=35, label="Detected anomalies")
+            color="orange", s=35, label="Illustrative spoofed samples")
 
 plt.title("Spoofing Attack – Vehicle Speed Signal", fontsize=16)
 plt.xlabel("Sample index")
@@ -55,6 +57,6 @@ plt.grid(True, alpha=0.3)
 plt.legend(loc="upper right")
 
 plt.tight_layout()
-plt.savefig("data/spoof_attack_fixed.png", dpi=220)
+plt.savefig(data_dir / "spoof_attack_fixed.png", dpi=220)
 print("Saved: data/spoof_attack_fixed.png")
 

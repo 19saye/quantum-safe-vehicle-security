@@ -4,9 +4,11 @@
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
+from pathlib import Path
 
 # 1) Telemetri verisini yükle
-df = pd.read_csv("data/porsche_telemetry.csv")
+data_dir = Path(__file__).resolve().parents[1] / "data"
+df = pd.read_csv(data_dir / "porsche_telemetry.csv")
 
 speed = df["speed_kmh"].values  # Normal hız sinyali
 
@@ -50,7 +52,7 @@ plt.plot(fdia_masked, color="#d62728", linewidth=2.2,
 
 # Modelin tespit ettiği “şüpheli noktalar” (turuncu)
 plt.scatter(anomaly_idx, fdia_speed[anomaly_idx],
-            color="orange", s=35, label="Injected anomalies")
+            color="orange", s=35, label="Illustrative FDIA samples")
 
 plt.title("False Data Injection (FDIA) – Vehicle Speed Signal", fontsize=16)
 plt.xlabel("Sample index")
@@ -59,6 +61,6 @@ plt.grid(True, alpha=0.3)
 plt.legend(loc="upper right")
 
 plt.tight_layout()
-plt.savefig("data/fdia_attack_fixed.png", dpi=220)
-print("Saved: data/fdia_attack_fixed.png")
+plt.savefig(data_dir / "fdia_attack_fixed.png", dpi=220)
+print(f"Saved: {data_dir / 'fdia_attack_fixed.png'}")
 

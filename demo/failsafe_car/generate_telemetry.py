@@ -1,25 +1,27 @@
 import numpy as np
 import pandas as pd
 from datetime import datetime, timedelta
+from pathlib import Path
 
-def generate_vehicle_telemetry(num_samples=5000):
+def generate_vehicle_telemetry(num_samples=10000, random_seed=42):
+    rng = np.random.default_rng(random_seed)
 
     start_time = datetime(2025, 12, 4, 10, 0, 0)
     timestamps = [start_time + timedelta(milliseconds=50*i) for i in range(num_samples)]
 
     #Automotive telemetry realistic ranges
-    speed = np.clip(np.random.normal(120, 15, num_samples), 0, 280)
-    rpm = np.clip(np.random.normal(4500, 800, num_samples), 800, 9000)
-    throttle = np.clip(np.random.normal(40, 20, num_samples), 0, 100)
-    brake = np.clip(np.random.normal(5, 10, num_samples), 0, 100)
-    steering = np.random.normal(0, 12, num_samples)
-    gear = np.random.choice([1,2,3,4,5,6,7,8], num_samples)
-    engine_temp = np.clip(np.random.normal(90, 8, num_samples), 70, 120)
-    battery_voltage = np.clip(np.random.normal(13.2, 0.3, num_samples), 11.5, 14.8)
-    acc_long = np.random.normal(0.05, 0.15, num_samples)
-    acc_lat = np.random.normal(0.02, 0.12, num_samples)
+    speed = np.clip(rng.normal(120, 15, num_samples), 0, 280)
+    rpm = np.clip(rng.normal(4500, 800, num_samples), 800, 9000)
+    throttle = np.clip(rng.normal(40, 20, num_samples), 0, 100)
+    brake = np.clip(rng.normal(5, 10, num_samples), 0, 100)
+    steering = rng.normal(0, 12, num_samples)
+    gear = rng.choice([1,2,3,4,5,6,7,8], num_samples)
+    engine_temp = np.clip(rng.normal(90, 8, num_samples), 70, 120)
+    battery_voltage = np.clip(rng.normal(13.2, 0.3, num_samples), 11.5, 14.8)
+    acc_long = rng.normal(0.05, 0.15, num_samples)
+    acc_lat = rng.normal(0.02, 0.12, num_samples)
     
-    anomaly_indices = np.random.choice(range(200, num_samples-200), 5)
+    anomaly_indices = rng.choice(range(200, num_samples-200), 5, replace=False)
     for idx in anomaly_indices:
         rpm[idx] += 3000
         brake[idx] = 0
@@ -48,6 +50,8 @@ def generate_vehicle_telemetry(num_samples=5000):
 
 if __name__ == "__main__":
     df = generate_vehicle_telemetry()
-    df.to_csv("data/porsche_telemetry.csv", index=False)
-    print("Generated: data/porsche_telemetry.csv")
+    output_path = Path(__file__).parent / "data" / "porsche_telemetry.csv"
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    df.to_csv(output_path, index=False)
+    print(f"Generated: {output_path}")
 

@@ -1,10 +1,12 @@
 import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
+from pathlib import Path
 from sklearn.ensemble import IsolationForest
 
 # === 1) VERİ ===
-df = pd.read_csv("data/porsche_telemetry.csv")
+data_dir = Path(__file__).parent / "data"
+df = pd.read_csv(data_dir / "porsche_telemetry.csv")
 speed = df["speed_kmh"].values
 
 # === 1.1) Smoothing (Hampel filter) ===
@@ -44,7 +46,7 @@ plt.plot(speed_smooth, label="signal",
 
 plt.fill_between(range(len(error_norm)),
                  error_norm * 150, color="#FF6F6F",
-                 alpha=0.25, label="prediction quadratic error")
+                 alpha=0.25, label="normalized squared deviation from mean speed")
 
 plt.scatter(model_anomaly_idx, speed_smooth[model_anomaly_idx],
             color="#FF8C00", s=50, label="Model anomaly")
@@ -52,14 +54,14 @@ plt.scatter(model_anomaly_idx, speed_smooth[model_anomaly_idx],
 plt.scatter(real_anomaly_idx, speed_smooth[real_anomaly_idx],
             color="#00CED1", s=60, label="Real anomaly")
 
-plt.title("Automotive Telemetry Anomaly Detection", fontsize=16)
+plt.title("Synthetic Speed Signal – Single-Feature Exploratory Screening", fontsize=16)
 plt.xlabel("Time Index")
 plt.ylabel("Speed / Error")
 plt.grid(True, alpha=0.3)
 plt.legend()
 
-plt.savefig("data/anomaly_plot_porsche_style.png", dpi=300)
-print("Saved: data/anomaly_plot_porsche_style.png")
+plt.savefig(data_dir / "anomaly_plot_porsche_style.png", dpi=300)
+print(f"Saved: {data_dir / 'anomaly_plot_porsche_style.png'}")
 
 plt.show()
 

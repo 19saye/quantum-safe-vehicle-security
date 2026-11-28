@@ -2,8 +2,10 @@
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
+from pathlib import Path
 
-df = pd.read_csv("data/porsche_telemetry.csv")
+data_dir = Path(__file__).resolve().parents[1] / "data"
+df = pd.read_csv(data_dir / "porsche_telemetry.csv")
 speed = df["speed_kmh"].values
 
 # FDIA penceresi
@@ -32,7 +34,7 @@ plt.figure(figsize=(14,6))
 
 plt.plot(normal_masked, color="#cfe3ff", linewidth=1.2, label="Normal speed (clean)")
 plt.plot(fdia_masked, color="red", linewidth=2.0, label="FDIA corrupted signal")
-plt.scatter(anomaly_idx, fdia_speed[anomaly_idx], color="orange", s=35, label="Detected anomalies")
+plt.scatter(anomaly_idx, fdia_speed[anomaly_idx], color="orange", s=35, label="Illustrative FDIA samples")
 
 plt.title("False Data Injection Attack – Speed Signal", fontsize=16)
 plt.xlabel("Sample index")
@@ -41,6 +43,6 @@ plt.grid(True, alpha=0.3)
 plt.legend()
 
 plt.tight_layout()
-plt.savefig("data/fdia_attack_fixed.png", dpi=220)
-print("Saved FDIA plot → data/fdia_attack_fixed.png")
+plt.savefig(data_dir / "fdia_attack_fixed.png", dpi=220)
+print(f"Saved FDIA plot: {data_dir / 'fdia_attack_fixed.png'}")
 

@@ -1,9 +1,11 @@
 import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
+from pathlib import Path
 
 # === LOAD DATA ===
-df = pd.read_csv("data/porsche_telemetry.csv")
+data_dir = Path(__file__).parent / "data"
+df = pd.read_csv(data_dir / "porsche_telemetry.csv")
 
 speed = df["speed_kmh"].values
 rpm = df["rpm"].values
@@ -36,7 +38,7 @@ ax[0].scatter(np.where(real_anom==1)[0], speed[real_anom==1],
               color="#00dbff", s=50, label="Real anomaly")
 
 ax[0].set_ylabel("Speed (km/h)")
-ax[0].set_title("Automotive Telemetry – Multi-signal Anomaly Detection")
+ax[0].set_title("Synthetic Telemetry – Exploratory Isolation Forest Screening")
 ax[0].legend(loc="upper right")
 
 # --- Panel 2: Error ---
@@ -46,11 +48,11 @@ ax[1].axhline(threshold, color="black", linestyle="--", linewidth=1, label="Erro
 ax[1].scatter(np.where(model_anom)[0], scores[model_anom],
               color="#ff7f00", s=25)
 
-ax[1].set_ylabel("Reconstruction Error")
+ax[1].set_ylabel("Isolation Forest anomaly score")
 ax[1].set_xlabel("Time index")
-ax[1].legend(loc="upper right")
+ax[1].legend(loc="upper right", labels=["Isolation Forest score", "98th-percentile display threshold", "Model-flagged sample"])
 
 plt.tight_layout()
-plt.savefig("data/porsche_telemetry_anomaly_final.png", dpi=300)
+plt.savefig(data_dir / "porsche_telemetry_anomaly_final.png", dpi=300)
 plt.show()
 

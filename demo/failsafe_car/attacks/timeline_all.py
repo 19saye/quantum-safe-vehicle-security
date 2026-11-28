@@ -1,17 +1,19 @@
-k"""
+"""
 attacks/timeline_all.py
 Replay + FDIA + Spoofing unified timeline (telemetri zamanında).
 """
 
 import pandas as pd
 import matplotlib.pyplot as plt
+from pathlib import Path
 
 from .event_engine import EventEngine
 from .secure_layer import SecureLayer
 
 
 def run_all() -> None:
-    df = pd.read_csv("data/porsche_telemetry.csv")
+    data_dir = Path(__file__).resolve().parents[1] / "data"
+    df = pd.read_csv(data_dir / "porsche_telemetry.csv")
     ts = pd.to_datetime(df["timestamp"])
     t0 = ts.iloc[0]
     tsec = (ts - t0).dt.total_seconds().values
@@ -73,15 +75,15 @@ def run_all() -> None:
     plot_kind("spoofing", "Spoofing attack")
     plot_kind("failsafe", "Fail-safe (key mismatch)")
 
-    plt.title("Unified PQC Fail-Safe Timeline (Telemetry Time)", fontsize=16)
+    plt.title("Synthetic Rule-Based Attack Event Timeline", fontsize=16)
     plt.xlabel("Telemetry time since start (s)")
     plt.ylabel("Sample index (i)")
     plt.grid(True, alpha=0.3)
     plt.legend()
 
     plt.tight_layout()
-    plt.savefig("data/timeline_ALL_attacks.png", dpi=220)
-    print("Saved: data/timeline_ALL_attacks.png")
+    plt.savefig(data_dir / "timeline_ALL_attacks.png", dpi=220)
+    print(f"Saved: {data_dir / 'timeline_ALL_attacks.png'}")
 
 
 if __name__ == "__main__":

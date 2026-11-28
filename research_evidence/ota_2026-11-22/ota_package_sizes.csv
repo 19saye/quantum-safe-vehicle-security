@@ -1,0 +1,8 @@
+field,bytes
+Manifest,112
+HQC-128 ciphertext,4433
+GCM IV,12
+Encrypted demo firmware,64
+GCM tag,16
+Signature length field,2
+ML-DSA-44 signature,2420
