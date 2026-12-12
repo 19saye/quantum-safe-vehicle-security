@@ -6,7 +6,7 @@ from sklearn.ensemble import IsolationForest
 
 # === 1) VERİ ===
 data_dir = Path(__file__).parent / "data"
-df = pd.read_csv(data_dir / "porsche_telemetry.csv")
+df = pd.read_csv(data_dir / "vehicle_telemetry.csv")
 speed = df["speed_kmh"].values
 
 # === 1.1) Smoothing (Hampel filter) ===
@@ -60,8 +60,8 @@ plt.ylabel("Speed / Error")
 plt.grid(True, alpha=0.3)
 plt.legend()
 
-plt.savefig(data_dir / "anomaly_plot_porsche_style.png", dpi=300)
-print(f"Saved: {data_dir / 'anomaly_plot_porsche_style.png'}")
+plt.savefig(data_dir / "anomaly_plot_styled.png", dpi=300)
+print(f"Saved: {data_dir / 'anomaly_plot_styled.png'}")
 
 plt.show()
 

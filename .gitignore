@@ -5,3 +5,9 @@ badpk
 demo/ota_update/state/
 demo/ota_update/ota_demo
 demo/ota_update/ota_protocol_tests
+
+# build outputs and caches
+__pycache__/
+demo/ota_update/bench_primitives
+badpk_real
+demo/failsafe_car/failsafe_demo

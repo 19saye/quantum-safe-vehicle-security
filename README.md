@@ -188,15 +188,15 @@ generates held-out replay, spoofing, and FDIA variants, and compares Isolation
 Forest with a robust median/MAD baseline. Results describe a synthetic
 experiment only and do not establish physical-vehicle performance.
 
-The current seeded run uses 3,996 normal training samples and 999 held-out
+The current seeded run uses 7,996 normal training samples and 1,999 held-out
 normal samples. Each attack scenario is evaluated on a paired held-out set
-containing 999 normal and 999 transformed records. The latest per-scenario
+containing 1,999 normal and 1,999 transformed records. The latest per-scenario
 confusion counts and metrics are saved to
 `demo/failsafe_car/data/attack_detection_evaluation.csv`. Replay recall is low
 because the feature set does not include sequence or freshness information;
 this is a measured limitation of this synthetic experiment.
 
-![Anomaly Detection](demo/failsafe_car/data/porsche_telemetry_anomaly_final.png)
+![Anomaly Detection](demo/failsafe_car/data/vehicle_telemetry_anomaly_final.png)
 
 #### Combined Attack Timeline
 

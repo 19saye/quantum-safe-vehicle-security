@@ -126,3 +126,16 @@ $(OTA_DIR)/ota_protocol_tests: $(OTA_DIR)/ota_protocol_tests.c $(OTA_DIR)/ota_de
 .PHONY: clean
 clean:
 	rm -f badpk badpk_real $(DEMO_DIR)/failsafe_demo $(OTA_DIR)/ota_demo $(OTA_DIR)/ota_protocol_tests
+
+# WP4: isolated per-primitive timing (no sockets, files or process start-up)
+.PHONY: ota-bench
+ota-bench: $(OTA_DIR)/bench_primitives
+	./$(OTA_DIR)/bench_primitives 1000 | tee $(OTA_DIR)/primitive_timing.csv
+
+$(OTA_DIR)/bench_primitives: $(OTA_DIR)/bench_primitives.c $(OTA_CRYPTO_SOURCES)
+	$(CC) $(CFLAGS) $(OPENSSL_CFLAGS) -I$(MLDSA_DIR) -I$(PQCLEAN_DIR) -I$(PQCOMMON_DIR) -I$(SUPPORT_DIR) $< $(OTA_CRYPTO_SOURCES) $(OPENSSL_LIBS) -o $@
+
+# WP5 extended analysis: ROC-AUC, PR-AUC, 20 seeds, contamination sweep
+.PHONY: telemetry-extended
+telemetry-extended:
+	python3 analysis/telemetry_extended.py . analysis/results

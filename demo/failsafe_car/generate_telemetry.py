@@ -50,7 +50,7 @@ def generate_vehicle_telemetry(num_samples=10000, random_seed=42):
 
 if __name__ == "__main__":
     df = generate_vehicle_telemetry()
-    output_path = Path(__file__).parent / "data" / "porsche_telemetry.csv"
+    output_path = Path(__file__).parent / "data" / "vehicle_telemetry.csv"
     output_path.parent.mkdir(parents=True, exist_ok=True)
     df.to_csv(output_path, index=False)
     print(f"Generated: {output_path}")

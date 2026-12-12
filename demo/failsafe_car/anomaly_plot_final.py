@@ -5,7 +5,7 @@ from pathlib import Path
 
 # === LOAD DATA ===
 data_dir = Path(__file__).parent / "data"
-df = pd.read_csv(data_dir / "porsche_telemetry.csv")
+df = pd.read_csv(data_dir / "vehicle_telemetry.csv")
 
 speed = df["speed_kmh"].values
 rpm = df["rpm"].values
@@ -53,6 +53,6 @@ ax[1].set_xlabel("Time index")
 ax[1].legend(loc="upper right", labels=["Isolation Forest score", "98th-percentile display threshold", "Model-flagged sample"])
 
 plt.tight_layout()
-plt.savefig(data_dir / "porsche_telemetry_anomaly_final.png", dpi=300)
+plt.savefig(data_dir / "vehicle_telemetry_anomaly_final.png", dpi=300)
 plt.show()
 

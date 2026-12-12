@@ -13,7 +13,7 @@ from sklearn.ensemble import IsolationForest
 from sklearn.metrics import confusion_matrix, f1_score, precision_score, recall_score
 
 
-DATA_PATH = Path(__file__).parent / "data" / "porsche_telemetry.csv"
+DATA_PATH = Path(__file__).parent / "data" / "vehicle_telemetry.csv"
 OUTPUT_PATH = Path(__file__).parent / "data" / "attack_detection_evaluation.csv"
 FEATURES = ["speed_kmh", "rpm", "throttle_pos", "brake_pressure"]
 SEED = 42

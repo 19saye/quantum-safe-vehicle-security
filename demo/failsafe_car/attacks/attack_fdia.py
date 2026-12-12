@@ -8,7 +8,7 @@ from pathlib import Path
 
 # 1) Telemetri verisini yükle
 data_dir = Path(__file__).resolve().parents[1] / "data"
-df = pd.read_csv(data_dir / "porsche_telemetry.csv")
+df = pd.read_csv(data_dir / "vehicle_telemetry.csv")
 
 speed = df["speed_kmh"].values  # Normal hız sinyali
 
